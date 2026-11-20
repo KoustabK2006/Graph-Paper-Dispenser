@@ -107,3 +107,70 @@ void startDispense(const char *source) {
   logMsg("Feeding page...");
   state = WAIT_ENTRY;
 }
+
+
+// Setup Function
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(COIN_PIN, INPUT_PULLUP);
+  pinMode(IR_PIN, INPUT);
+  pinMode(STEP_PIN, OUTPUT);
+  pinMode(DIR_PIN, OUTPUT);
+  pinMode(EN_PIN, OUTPUT);
+  motorOff();
+
+  oled.begin();
+  SPI.begin();
+  rfid.PCD_Init();
+  attachInterrupt(digitalPinToInterrupt(COIN_PIN), coinISR, FALLING);
+
+  for (int i = 0; i < LOG_LINES; i++) logBuf[i][0] = '\0';
+  logMsg("System ready");
+  logMsg("Coin or tap card");
+}
+
+
+// Loop Function
+
+void loop() {
+  switch (state) {
+
+    case IDLE:
+      if (credits > 0) {
+        noInterrupts(); credits--; interrupts();
+        startDispense("Coin detected");
+      } else if (facultyTapped()) {
+        lastCardServedMs = millis();
+        startDispense("Faculty card OK");
+      }
+      break;
+
+    case WAIT_ENTRY:
+    stepOnce();
+      steps++;
+      if (pageAtExit()) {
+        logSteps("Page entry @", steps);
+        steps = 0;
+        state = WAIT_EXIT;
+      }
+      break;
+
+    case WAIT_EXIT:
+    stepOnce();
+      steps++;
+      if (!pageAtExit()) {
+        logSteps("Page length", steps);
+        state = PUSH_OUT;
+      }
+      break;
+
+    case PUSH_OUT:
+      for (int i = 0; i < EXTRA_STEPS; i++) stepOnce();
+      motorOff();
+      logMsg("Page dispensed");
+      logMsg("Coin or tap card");
+      state = IDLE;
+      break;
+  }
+}
