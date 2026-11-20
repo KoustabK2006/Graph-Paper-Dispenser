@@ -16,8 +16,7 @@ const int RFID_SS  = 10;
 
 // Faculty UIDs 
 const byte NUM_CARDS = 0; // Number of UIDs registered
-const byte AUTH_UIDS[NUM_CARDS][4] = {};
-
+const byte AUTH_UIDS[NUM_CARDS][4] = {}; // UIDs
 
 
 const bool IR_ACTIVE_LOW = true;
@@ -32,6 +31,7 @@ const unsigned long RFID_POLL_MS = 100;
 const unsigned long CARD_LOCKOUT_MS = 2000;
 const unsigned long ERROR_HOLD_MS = 5000;
 
+
 // Coin Detection Setup
 
 volatile unsigned long lastCoinMs = 0;
@@ -41,4 +41,36 @@ void coinISR() {
     credits++;
     lastCoinMs = now;
   }
+}
+
+
+// OLED Setup
+
+const int LOG_LINES = 5;
+char logBuf[LOG_LINES][22];
+volatile byte credits = 0;
+
+void drawScreen() {
+  oled.clearBuffer();
+  oled.setFont(u8g2_font_6x10_tf);
+  char head[24];
+  snprintf(head, sizeof(head), "GRAPH PAPER  Cr:%d", credits);
+  oled.drawStr(0, 9, head);
+  oled.drawHLine(0, 11, 128);
+  for (int i = 0; i < LOG_LINES; i++) oled.drawStr(0, 23 + i * 10, logBuf[i]);
+  oled.sendBuffer();
+}
+
+void logMsg(const char *msg) {
+  for (int i = 0; i < LOG_LINES - 1; i++) strcpy(logBuf[i], logBuf[i + 1]);
+  strncpy(logBuf[LOG_LINES - 1], msg, 21);
+  logBuf[LOG_LINES - 1][21] = '\0';
+  Serial.println(msg);
+  drawScreen();
+}
+
+void logSteps(const char *label, long n) {
+  char b[22];
+  snprintf(b, sizeof(b), "%s %ld", label, n);
+  logMsg(b);
 }
