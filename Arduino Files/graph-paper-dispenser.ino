@@ -46,6 +46,9 @@ void coinISR() {
 
 // OLED Setup
 
+MFRC522 rfid(RFID_SS, RFID_RST);
+U8G2_SH1106_128X64_NONAME_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE);
+
 const int LOG_LINES = 5;
 char logBuf[LOG_LINES][22];
 volatile byte credits = 0;
@@ -73,4 +76,34 @@ void logSteps(const char *label, long n) {
   char b[22];
   snprintf(b, sizeof(b), "%s %ld", label, n);
   logMsg(b);
+}
+
+
+// Stepper Motor Driver Setup
+
+void stepOnce() {
+  digitalWrite(STEP_PIN, HIGH);
+  delayMicroseconds(STEP_PULSE_US);
+  digitalWrite(STEP_PIN, LOW);
+  delayMicroseconds(STEP_GAP_US);
+}
+
+void motorOn()  { digitalWrite(DIR_PIN, DIR_FWD); digitalWrite(EN_PIN, LOW); }
+void motorOff() { digitalWrite(EN_PIN, HIGH); }
+
+bool pageAtExit() {
+  bool v = digitalRead(IR_PIN);
+  return IR_ACTIVE_LOW ? (v == LOW) : (v == HIGH);
+}
+
+enum State { IDLE, WAIT_ENTRY, WAIT_EXIT, PUSH_OUT };
+State state = IDLE;
+long steps = 0;
+
+void startDispense(const char *source) {
+  logMsg(source);
+  steps = 0;
+  motorOn();
+  logMsg("Feeding page...");
+  state = WAIT_ENTRY;
 }
