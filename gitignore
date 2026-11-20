@@ -1,0 +1,39 @@
+# Arduino build output
+build/
+*.elf
+*.hex
+*.bin
+*.eep
+*.lst
+*.map
+*.o
+*.a
+
+# Arduino IDE / CLI
+.vscode/
+.arduino15/
+*.code-workspace
+sketch/build/
+
+# PlatformIO
+.pio/
+.pioenvs/
+.piolibdeps/
+
+# Secrets / local config (e.g. real card UIDs)
+secrets.h
+config_local.h
+.env
+
+# Serial logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor backups
+*~
+*.swp
+*.swo
