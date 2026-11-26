@@ -49,8 +49,6 @@ A stepper-driven friction roller feeds the paper, an IR sensor confirms the full
 | RC522 MOSI / MISO / SCK | D11 / D12 / D13                         |
 | OLED SDA / SCL          | I2C header (A4 / A5)                    |
 
-> Set the driver current limit before connecting the motor, and power the motor from its own supply.
-
 ### Setup
 
 1. Clone the repository:
@@ -102,8 +100,6 @@ IDLE -> WAIT_ENTRY -> WAIT_EXIT -> PUSH_OUT -> IDLE
 | `EXTRA_STEPS`     | `300`            | Push-out steps after the page tail clears the sensor |
 | `DEBOUNCE_MS`     | `50`             | Coin switch debounce time                            |
 | `CARD_LOCKOUT_MS` | `2000`           | Ignore card taps right after a free print            |
-
-> If the OLED is garbled, switch to the `U8G2_SSD1306_128X64_NONAME_F_HW_I2C` constructor. Use the "Page length" reading on the OLED to tune `EXTRA_STEPS`.
 
 ---
 
